@@ -79,7 +79,6 @@
             input-processors = <
                 &zip_xy_to_scroll_mapper
                 &zip_snipe_scroll_scaler 1 1
-                &zip_scroll_snap
             >;
         };
 
@@ -181,6 +180,8 @@
     sensor-dpi = <800>;
 };
 
+/* 〈Axis Lock Release〉(2026-12-13) — scroller から &zip_scroll_snap を外した。
+ * 戻すときは scroller の input-processors の末尾に書き戻す（下の設定はそのため残置） */
 &zip_scroll_snap {
     /* 〈Scroll Instant Response〉— 既定は require-n-samples=10。動き出しから 10 イベント
      * 溜まるまで（idle 200ms 後ごとに）スクロールを全て破棄して軸判定を待つため、

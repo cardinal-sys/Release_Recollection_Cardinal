@@ -378,7 +378,7 @@ GitHub Personal Access Token（`repo` スコープ必須）をブラウザに入
 | zmk-pmw3610-driver | cardinal-sys/zmk-pmw3610-driver | PMW3610 トラックボールドライバー |
 | zmk-listeners | cardinal-sys/zmk-listeners | レイヤーリスナー |
 | zmk-mouse-gesture | cardinal-sys/zmk-mouse-gesture | マウスジェスチャー認識 |
-| zmk-scroll-snap | cardinal-sys/zmk-scroll-snap | スクロール軸スナップ（X/Y軸整列） |
+| zmk-scroll-snap | cardinal-sys/zmk-scroll-snap | スクロール軸スナップ（X/Y軸整列）。2026-12-13 から未使用（`scroller` から外した） |
 | zmk-rgbled-widget | cardinal-sys/zmk-rgbled-widget | RGB LED インジケーター |
 | zmk-pointing-acceleration-alpha | cardinal-sys/zmk-pointing-acceleration-alpha | ポインタ加速度 |
 | zmk-behavior-insomnia | cardinal-sys/zmk-behavior-insomnia | BLE 接続中スリープ防止 |
@@ -484,6 +484,7 @@ GitHub Personal Access Token（`repo` スコープ必須）をブラウザに入
 
 | DATE | ENTRY |
 |---|---|
+| 2026-12-13 | 〈Axis Lock Release / Phantom Remainder Sealing〉— ① L5 SCROLL の軸固定 `zip_scroll_snap` を外した（回し始めの 1 段が次の段まで保留され、ごく低速では出ない作りだった。コード読解による。外すと縦回し中の横流れは出やすくなる）。② `CONFIG_ZMK_POINTING_SMOOTH_SCROLLING` を `y`→`n`（ZMK の余り加算の不具合で、macOS では回すほど速くなる。mona2 の実測で確認）。HID の形が変わるため、書き込み後は Mac の Bluetooth 登録を解除して再ペアリングが必要な場合がある。Cardinal 実機は未検証。 |
 | 2026-11-23 | 〈Held Sigil · FUNCTION〉— キーマップ図（`keymap.svg`）の FUNCTION レイヤーだけ、他のレイヤーにある「押し続けるキー」の光る印（held）が無かった。FUNCTION への入口が `td_enter`（タップダンス、長押し=レイヤー1）で、keymap-drawer が入口キーと判定できないため。`keymap_drawer.yaml` で ① `&td_enter` を「ENTER／長押し FUNCTION」と表記、② 位置41（右親指の ENTER）に対応する FUNCTION 側のキーへ held と同じ装飾を CSS で当てた。キーの動作は変えていない（図のみ）。手元の一時環境で描画し、FUNCTION の該当キーが青く光ることを確認。GitHub 上の Draw は main への push 後に動く。キー配置を変えたら CSS の位置番号（41）も見直すこと。 |
 | 2026-11-23 | 〈Freeze Sentinel〉— 右手だけが固まり、リセットボタンを押すまで戻らない症状（満充電でも発生、右手のリセットで左も復帰）を受け、moNa2 v2 が採用する `cormoran/zmk-feature-watchdog`（固定コミット `84ad14c`）を左右へ導入。処理スレッドが5秒止まる固まりとハードフォルトを検知し、フラッシュへ記録して自動再起動する。**限界の申告**: 記録の閲覧には改造ZMK（カスタム Studio RPC）が要るため使わず、検知と自動再起動のみ。うちの固定 ZMK で通るかはビルド結果で確認する。無線コントローラだけが止まる型は拾えない可能性がある。実機未検証。効果がなければ両 `.conf` の `CONFIG_ZMK_WATCHDOG=y` と `west.yml` の1項目を外せば戻る。 |
 | 2026-10-28 | 〈Firmware Accel〉— 〈Native Feel Tuning〉で加速を切って macOS に任せた結果、ゆっくり動かしたとき・動かし始めにカーソルがぎこちなくなった。macOS の「ポインタの加速」をオフにするとぎこちなさが消えると実機で確認（macOS の低速域の絞りと低 CPI の相互作用と推定）。一方で加速はあるほうが動かしやすいとの要望のため、加速をファーム側に一本化: `max-factor` 1000 → 1800、`curve-type` 0 → 1（緩い曲線）。低速は等倍のまま、素早い動きだけ最大 1.8 倍。スクロールは別経路で影響なし。運用は「macOS の加速オフ＋ファーム加速」。効きすぎるなら `max-factor` を下げる。実機未確認。 |
