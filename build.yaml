@@ -4,8 +4,6 @@ include:
   - board: xiao_ble/nrf52840/zmk
     shield: Elucidator rgbled_adapter
     snippet: studio-rpc-usb-uart
-    # 〈Signal Amplification Trial〉検証用: 右手の送信出力を +8dBm に（無線カーソルの途切れ切り分け）
-    cmake-args: '-DCONFIG_BT_CTLR_TX_PWR_PLUS_8=y'
     artifact-name: Elucidator
   - board: xiao_ble/nrf52840/zmk
     shield: Dark_Repulser rgbled_adapter
