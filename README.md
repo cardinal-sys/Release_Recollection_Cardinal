@@ -408,7 +408,7 @@ GitHub Personal Access Token（`repo` スコープ必須）をブラウザに入
 | BT_CTLR_DATA_LENGTH_MAX / BT_BUF_ACL_RX・TX_SIZE | 未設定（Zephyr既定27） | R・L両側 | 〈Data Length Sigil Removal〉（2026-09-14）。従来251はZephyr本家Issue #38782で「Windows/タブレット/非SnapdragonスマホでBT_HCI_ERR_CONN_TIMEOUTを伴うペアリング失敗を招く既知の互換性問題」と判明した値とほぼ同一。原型Cygnus-S-Lkeymouseにも存在せず既定へ委ねる |
 | BT_PERIPHERAL_PREF_TIMEOUT | 未設定（Zephyr既定） | R・L両側 | ホスト向け supervision timeout。従来 1000（10秒、Apple上限6秒を超過）だったが、〈Timeout Sigil Removal〉（2026-09-11）で設定ごと撤去し既定値へ委ねた。「両方動いていた」原型 Cygnus-S-Lkeymouse にはこの設定自体が存在せず、撤去により iPadOS 2個目以降のプロファイル接続不安定が実機で解消（Mac側も無影響）確認済み |
 | BT_PERIPHERAL_PREF_LATENCY（ホスト接続） | 未設定（Zephyr既定30、R・L両側） | R側（Central、ホスト接続）／L側（split link） | ホストとの接続でデータ無しの接続イベントを何回スキップしてよいか。従来 0（毎接続イベント必須応答）だったが、〈Idle Tax Removal〉（2026-09-12）で設定ごと撤去し既定30へ委ねた。0だとホストのBLEスタックがアイドル時も休めず常時稼働し、PC側が他処理で混み合うとキー入力・トラックボール移動が両方遅延する症状の主要容疑だったが、撤去により実機で解消確認済み（アイドルからの復帰時の初動遅延等の新たな副作用も無し）。原型 Cygnus-S-Lkeymouse にはこの設定自体が存在せず既定30のまま。**当時のSYSTEM LOGはL側も同時撤去済みと記録していたが、実際にはL側に0が残置されたままだった非対称を2026-09-16〈Idle Tax Removal · Bilateral Sync〉で是正**（L側はsplit link向けの設定でホスト接続とは無関係だが、「左右完全一致」の方針に合わせ撤去）。左右分割リンク側の `ZMK_SPLIT_BLE_PREF_LATENCY`（Split BLE Latency 行、下記）とは別物で変更していない |
-| TX Power | +8dBm | R・L両側 | 最大送信出力。R側は〈Peak Current Ward〉で一時撤去し、2026-12-15〈Signal Amplification〉で再有効化 |
+| TX Power | L: +8dBm ／ R: 0dBm（既定） | R・L両側 | R側は〈Peak Current Ward〉で撤去。2026-12-15 に一度再有効化したが同日撤回 |
 | Split BLE Latency | 0 | R側（Central） | デフォルト 30 から 0 へ変更（Left 側キー入力の遅延パケット許容をゼロに） |
 | Split BLE Timeout | 1000 | R・L両側 | スプリット接続タイムアウト（両側共通） |
 | BT Max Conn | 6 | R・L両側 | 5プロファイル + 1スプリット接続（ZMK upstream の split central 既定値） |
@@ -484,6 +484,7 @@ GitHub Personal Access Token（`repo` スコープ必須）をブラウザに入
 
 | DATE | ENTRY |
 |---|---|
+| 2026-12-15 | 〈Signal Amplification 撤回〉— 同日の再有効化（#11）を取り消し、右手の `CONFIG_BT_CTLR_TX_PWR_PLUS_8` を再びコメントアウト。書き込み後、約40分で右手が固まり無線が切れた（直前の残量表示は 73→67→62→73%、観測は 1 回）。変更前の版に書き戻すと無線は復帰。原因は未確定（送信ピーク電流による電圧沈み込みと、右手の電源スイッチの接触不良が候補）。再挑戦はスイッチの修理後に行う。 |
 | 2026-12-15 | 〈Signal Amplification〉— 右手（Elucidator、1〜3号機共通）の `CONFIG_BT_CTLR_TX_PWR_PLUS_8=y` を再有効化。無線時のカーソルが悪いとの報告を受け、macOS でカーソル更新間隔を各 40 秒前後・1 回ずつ計測した（25ms 以上の途切れ: 有効化前の無線 16.7% → 有効化後 4.3%、USB 接続では 1.7%）。**未検証**: 〈Peak Current Ward〉で疑った「右手だけの切断」が再発しないか、電池の減りがどれだけ早まるかは、長時間の使用でまだ確かめていない。再発したら当該行をコメントアウトして切り分ける。 |
 | 2026-12-13 | 〈Axis Lock Release / Phantom Remainder Sealing〉— ① L5 SCROLL の軸固定 `zip_scroll_snap` を外した（回し始めの 1 段が次の段まで保留され、ごく低速では出ない作りだった。コード読解による。外すと縦回し中の横流れは出やすくなる）。② `CONFIG_ZMK_POINTING_SMOOTH_SCROLLING` を `y`→`n`（ZMK の余り加算の不具合で、macOS では回すほど速くなる。mona2 の実測で確認）。HID の形が変わるため、書き込み後は Mac の Bluetooth 登録を解除して再ペアリングが必要な場合がある。Cardinal 実機は未検証。 |
 | 2026-11-23 | 〈Held Sigil · FUNCTION〉— キーマップ図（`keymap.svg`）の FUNCTION レイヤーだけ、他のレイヤーにある「押し続けるキー」の光る印（held）が無かった。FUNCTION への入口が `td_enter`（タップダンス、長押し=レイヤー1）で、keymap-drawer が入口キーと判定できないため。`keymap_drawer.yaml` で ① `&td_enter` を「ENTER／長押し FUNCTION」と表記、② 位置41（右親指の ENTER）に対応する FUNCTION 側のキーへ held と同じ装飾を CSS で当てた。キーの動作は変えていない（図のみ）。手元の一時環境で描画し、FUNCTION の該当キーが青く光ることを確認。GitHub 上の Draw は main への push 後に動く。キー配置を変えたら CSS の位置番号（41）も見直すこと。 |
