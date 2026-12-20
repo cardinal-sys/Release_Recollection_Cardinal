@@ -54,7 +54,7 @@ manifest:
       # 〈Accumulation Gate〉— PR #1 のマージコミット。`no-sample-accumulation`
       # を新設し、250Hz 前提で書かれた 2 サンプル蓄積を 125Hz 構成で
       # 切れるようにした。既定は従来通り蓄積するため後方互換。
-      # 〈Sensor Heartbeat〉— 試作 (feature/sensor-heartbeat)
+      # 〈Sensor Heartbeat〉— 失われたセンサーを検知して初期化し直す。
       revision: c37f6cb
       path: modules/zmk-pmw3610-driver
 
