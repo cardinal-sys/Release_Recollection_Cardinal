@@ -484,6 +484,7 @@ GitHub Personal Access Token（`repo` スコープ必須）をブラウザに入
 
 | DATE | ENTRY |
 |---|---|
+| 2026-12-20 | 〈Freeze Wards〉（試作・実機未確認）— 右手のカーソルとボタンが固まる件の対策候補。① 〈HOG Sentinel〉：BLE 送信キュー（hog_work_q）が 10 秒進まなければ記録して再起動 ② 〈Sensor Heartbeat〉：トラックボールのセンサーを 5 秒ごとに確認し、失われていたら初期化し直す。原因は未特定 |
 | 2026-12-15 | 〈Signal Amplification 撤回〉— 同日の再有効化（#11）を取り消し、右手の `CONFIG_BT_CTLR_TX_PWR_PLUS_8` を再びコメントアウト。書き込み後、約40分で右手が固まり無線が切れた（直前の残量表示は 73→67→62→73%、観測は 1 回）。変更前の版に書き戻すと無線は復帰。原因は未確定（送信ピーク電流による電圧沈み込みと、右手の電源スイッチの接触不良が候補）。再挑戦はスイッチの修理後に行う。 |
 | 2026-12-15 | 〈Signal Amplification〉— 右手（Elucidator、1〜3号機共通）の `CONFIG_BT_CTLR_TX_PWR_PLUS_8=y` を再有効化。無線時のカーソルが悪いとの報告を受け、macOS でカーソル更新間隔を各 40 秒前後・1 回ずつ計測した（25ms 以上の途切れ: 有効化前の無線 16.7% → 有効化後 4.3%、USB 接続では 1.7%）。**未検証**: 〈Peak Current Ward〉で疑った「右手だけの切断」が再発しないか、電池の減りがどれだけ早まるかは、長時間の使用でまだ確かめていない。再発したら当該行をコメントアウトして切り分ける。 |
 | 2026-12-13 | 〈Axis Lock Release / Phantom Remainder Sealing〉— ① L5 SCROLL の軸固定 `zip_scroll_snap` を外した（回し始めの 1 段が次の段まで保留され、ごく低速では出ない作りだった。コード読解による。外すと縦回し中の横流れは出やすくなる）。② `CONFIG_ZMK_POINTING_SMOOTH_SCROLLING` を `y`→`n`（ZMK の余り加算の不具合で、macOS では回すほど速くなる。mona2 の実測で確認）。HID の形が変わるため、書き込み後は Mac の Bluetooth 登録を解除して再ペアリングが必要な場合がある。Cardinal 実機は未検証。 |

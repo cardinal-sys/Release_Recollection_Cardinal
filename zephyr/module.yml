@@ -1,4 +1,6 @@
 name: Cardinal
 build:
+  cmake: .
+  kconfig: Kconfig
   settings:
     board_root: config

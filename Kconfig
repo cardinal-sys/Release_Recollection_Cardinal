@@ -1,0 +1,4 @@
+config CARDINAL_HOG_SENTINEL
+    bool "Reboot when the BLE HID send queue (hog_work_q) is stuck"
+    depends on ZMK_BLE && ZMK_WATCHDOG_FREEZE_DETECT
+    depends on !ZMK_SPLIT || ZMK_SPLIT_ROLE_CENTRAL
